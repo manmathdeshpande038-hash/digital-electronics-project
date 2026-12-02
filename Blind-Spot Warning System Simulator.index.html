@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Smart Blind-Spot & Collision Warning System – Live Simulator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#e9eeee;--card:#f7faf9;--ink:#13232b;--mute:#5a6c74;--line:#c5d0d3;--off:#9aa8ae;--hi:#0a66c2;--g:#1fa84a;--y:#f2c400;--r:#e03131;--f:#7b8794;--dim:#cfd8db;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b171d;--card:#122229;--ink:#e2edf0;--mute:#8fa4ad;--line:#27404a;--off:#3f545d;--hi:#4cc2ff;--dim:#243840}}
+:root[data-theme="dark"]{--bg:#0b171d;--card:#122229;--ink:#e2edf0;--mute:#8fa4ad;--line:#27404a;--off:#3f545d;--hi:#4cc2ff;--dim:#243840}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Barlow Semi Condensed",system-ui,sans-serif;font-size:16px;line-height:1.45}
+main{max-width:1060px;margin:0 auto;padding:20px 16px 40px}
+h1{font-size:clamp(22px,4vw,32px);margin:0 0 4px;font-weight:700;letter-spacing:-.01em}
+.sub{color:var(--mute);margin:0 0 16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:14px}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:8px}
+#status{font-weight:700;font-size:18px;padding:6px 16px;border-radius:99px;background:var(--dim);transition:background .2s,color .2s}
+#status.g{background:var(--g);color:#fff}#status.y{background:var(--y);color:#222}#status.r{background:var(--r);color:#fff}#status.f{background:var(--f);color:#fff}
+#status.r{animation:pulse .5s steps(2) infinite}
+button,.tab{font:inherit;font-weight:600;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:7px;padding:7px 14px;cursor:pointer}
+button:hover{border-color:var(--hi)}button[aria-pressed=true],.tab.act{background:var(--hi);color:#fff;border-color:var(--hi)}
+:focus-visible{outline:3px solid var(--hi);outline-offset:2px}
+.btns{display:flex;gap:8px;flex-wrap:wrap}
+.scroll{overflow-x:auto}
+svg text{font-family:inherit;fill:var(--ink)}
+.w{fill:none;stroke:var(--off);stroke-width:2.6;stroke-linejoin:round}
+.w.on{stroke:var(--hi);stroke-dasharray:7 5;animation:flow .55s linear infinite}
+.gate{fill:var(--card);stroke:var(--ink);stroke-width:2.2}
+.dot{fill:var(--off)}.dot.on{fill:var(--hi)}
+.led{fill:var(--dim);stroke:var(--ink);stroke-width:2.2;transition:fill .15s}
+.glow{opacity:0;transition:opacity .15s}
+.on-led .glow{opacity:.55}
+#led-g.on-led .led{fill:var(--g)}#led-y.on-led .led{fill:var(--y)}#led-r.on-led .led{fill:var(--r)}#led-f.on-led .led{fill:var(--f)}
+#led-g .glow{fill:var(--g)}#led-y .glow{fill:var(--y)}#led-r .glow{fill:var(--r)}#led-f .glow{fill:var(--f)}
+.on-led .glow{animation:breathe 1.6s ease-in-out infinite}
+.wave{fill:none;stroke:var(--off);stroke-width:2.4;opacity:.4}
+#buz.on .wave{stroke:var(--r);animation:wv .5s steps(2) infinite}
+#buz.on .body{fill:var(--r)}.body{fill:var(--ink)}
+.knob{transition:transform .15s}
+.sw{cursor:pointer}.sw.lock{cursor:not-allowed;opacity:.55}
+.lbl{font-size:13px;fill:var(--mute)!important}.big{font-size:15px;font-weight:600}
+.badge{font-size:13px;font-weight:700;fill:var(--hi)!important}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:760px){.grid{grid-template-columns:1fr}}
+table{border-collapse:collapse;width:100%}th,td{padding:7px 8px;text-align:center;border-bottom:1px solid var(--line)}
+th{font-size:14px;color:var(--mute);font-weight:600}
+tbody tr{cursor:pointer}tbody tr.act{background:color-mix(in srgb,var(--hi) 18%,transparent);font-weight:700}
+.b{display:inline-block;width:14px;height:14px;border-radius:50%;background:var(--dim);vertical-align:middle}
+td.on .b.g{background:var(--g)}td.on .b.y{background:var(--y)}td.on .b.r{background:var(--r)}td.on .b.f{background:var(--f)}
+td.on .b{box-shadow:0 0 8px currentColor}
+.eq{font-size:14px;color:var(--mute);margin:8px 0 0}
+input[type=range]{width:100%;accent-color:var(--hi)}
+.row{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:8px 0}
+.zone-d{fill:var(--r);opacity:.18}.zone-c{fill:var(--y);opacity:.2}
+.hide{display:none}
+@keyframes flow{to{stroke-dashoffset:-12}}
+@keyframes pulse{50%{opacity:.7}}
+@keyframes breathe{50%{opacity:.3}}
+@keyframes wv{50%{opacity:1}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<main>
+<h1>Smart Blind-Spot &amp; Collision Warning System</h1>
+<p class="sub">Live gate-level simulation. Flip the inputs, or let the simulated ultrasonic sensor create C and D from a distance.</p>
+
+<div class="card">
+  <div class="bar">
+    <div class="btns" role="group" aria-label="Input mode">
+      <button class="tab act" id="m-sw" onclick="setMode('sw')">Manual switches</button>
+      <button class="tab" id="m-se" onclick="setMode('se')">Sensor simulation</button>
+      <button id="demo" aria-pressed="false" onclick="toggleDemo()">Auto demo</button>
+      <button id="snd" aria-pressed="false" onclick="toggleSound()">Sound off</button>
+    </div>
+    <div id="status" role="status" aria-live="polite">SAFE</div>
+  </div>
+  <div class="scroll">
+  <svg id="ckt" viewBox="0 0 880 520" width="100%" style="min-width:640px" role="img" aria-label="Logic circuit with two inputs, two NOT gates, four AND gates and five outputs">
+    <!-- wires -->
+    <g id="wires">
+      <path class="w" data-n="C" d="M80 150 H100"/>
+      <path class="w" data-n="C" d="M100 150 V70 H220"/>
+      <path class="w" data-n="C" d="M100 150 V448 H123 a7 7 0 0 1 14 0 H480"/>
+      <path class="w" data-n="C" d="M100 188 H333 a7 7 0 0 1 14 0 H363 a7 7 0 0 1 14 0 H480"/>
+      <path class="w" data-n="D" d="M80 400 H93 a7 7 0 0 1 14 0 H130"/>
+      <path class="w" data-n="D" d="M130 400 V230 H220"/>
+      <path class="w" data-n="D" d="M130 400 V472 H480"/>
+      <path class="w" data-n="D" d="M130 342 H480"/>
+      <path class="w" data-n="Cn" d="M275 70 H340 V58 H480"/>
+      <path class="w" data-n="Cn" d="M340 70 V318 H480"/>
+      <path class="w" data-n="Dn" d="M275 230 H333 a7 7 0 0 1 14 0 H370 V82 H480"/>
+      <path class="w" data-n="Dn" d="M370 230 V212 H480"/>
+      <path class="w" data-n="g" d="M545 70 H678"/>
+      <path class="w" data-n="y" d="M545 200 H678"/>
+      <path class="w" data-n="r" d="M545 330 H620 V300 H678"/>
+      <path class="w" data-n="r" d="M620 330 V375 H678"/>
+      <path class="w" data-n="f" d="M545 460 H678"/>
+      <circle class="dot" data-n="C" cx="100" cy="150" r="4"/><circle class="dot" data-n="C" cx="100" cy="188" r="4"/>
+      <circle class="dot" data-n="D" cx="130" cy="400" r="4"/><circle class="dot" data-n="D" cx="130" cy="342" r="4"/>
+      <circle class="dot" data-n="Cn" cx="340" cy="70" r="4"/><circle class="dot" data-n="Dn" cx="370" cy="230" r="4"/>
+      <circle class="dot" data-n="r" cx="620" cy="330" r="4"/>
+    </g>
+    <!-- NOT gates -->
+    <polygon class="gate" points="220,50 220,90 265,70"/><circle class="gate" cx="270" cy="70" r="5"/>
+    <text x="226" y="74" class="lbl">NOT1</text>
+    <polygon class="gate" points="220,210 220,250 265,230"/><circle class="gate" cx="270" cy="230" r="5"/>
+    <text x="226" y="234" class="lbl">NOT2</text>
+    <text id="b-cn" x="296" y="62" class="badge">C′=1</text>
+    <text id="b-dn" x="296" y="222" class="badge">D′=1</text>
+    <!-- AND gates -->
+    <g id="ands">
+      <path class="gate" d="M480 40 H515 A30 30 0 0 1 515 100 H480Z"/><text x="500" y="73" class="lbl">AND1</text>
+      <path class="gate" d="M480 170 H515 A30 30 0 0 1 515 230 H480Z"/><text x="500" y="203" class="lbl">AND2</text>
+      <path class="gate" d="M480 300 H515 A30 30 0 0 1 515 360 H480Z"/><text x="500" y="333" class="lbl">AND3</text>
+      <path class="gate" d="M480 430 H515 A30 30 0 0 1 515 490 H480Z"/><text x="500" y="463" class="lbl">AND4</text>
+    </g>
+    <text x="480" y="116" class="lbl">Green = C′·D′</text>
+    <text x="480" y="246" class="lbl">Yellow = C·D′</text>
+    <text x="480" y="376" class="lbl">Red/Buzzer = D·C′</text>
+    <text x="480" y="506" class="lbl">Fault = C·D</text>
+    <!-- LEDs -->
+    <g id="led-g"><circle class="glow" cx="700" cy="70" r="34"/><circle class="led" cx="700" cy="70" r="22"/><path d="M692 60 V80 L710 70Z M712 60 V80" fill="none" stroke="var(--ink)" stroke-width="2"/></g>
+    <g id="led-y"><circle class="glow" cx="700" cy="200" r="34"/><circle class="led" cx="700" cy="200" r="22"/><path d="M692 190 V210 L710 200Z M712 190 V210" fill="none" stroke="var(--ink)" stroke-width="2"/></g>
+    <g id="led-r"><circle class="glow" cx="700" cy="300" r="34"/><circle class="led" cx="700" cy="300" r="22"/><path d="M692 290 V310 L710 300Z M712 290 V310" fill="none" stroke="var(--ink)" stroke-width="2"/></g>
+    <g id="led-f"><circle class="glow" cx="700" cy="460" r="34"/><circle class="led" cx="700" cy="460" r="22"/><path d="M692 450 V470 L710 460Z M712 450 V470" fill="none" stroke="var(--ink)" stroke-width="2"/></g>
+    <g id="buz"><rect class="body" x="684" y="367" width="10" height="16"/><polygon class="body" points="694,367 712,356 712,394 694,383"/>
+      <path class="wave" d="M720 365 q8 10 0 20"/><path class="wave" d="M727 359 q13 16 0 32"/><path class="wave" d="M734 353 q18 22 0 44"/></g>
+    <g class="big"><text x="750" y="66">Green LED</text><text x="750" y="205">Yellow LED</text><text x="750" y="296">Red LED</text><text x="750" y="378">Buzzer</text><text x="750" y="456">Fault LED</text></g>
+    <g class="lbl"><text x="750" y="84">Safe</text><text x="750" y="223">Caution</text><text x="750" y="314">Danger</text><text x="750" y="396">Warning</text><text x="750" y="474">Invalid input</text></g>
+    <!-- switches -->
+    <g class="sw" id="sw-C" tabindex="0" role="switch" aria-label="Input C, caution" aria-checked="false"><text x="20" y="124" class="big">C (Caution)</text><rect x="20" y="137" width="60" height="26" rx="13" fill="var(--dim)" stroke="var(--ink)" stroke-width="2"/><g class="knob" id="k-C"><circle cx="34" cy="150" r="10" fill="var(--ink)"/></g><text id="t-C" x="52" y="155" class="big" text-anchor="middle">0</text></g>
+    <g class="sw" id="sw-D" tabindex="0" role="switch" aria-label="Input D, danger" aria-checked="false"><text x="20" y="374" class="big">D (Danger)</text><rect x="20" y="387" width="60" height="26" rx="13" fill="var(--dim)" stroke="var(--ink)" stroke-width="2"/><g class="knob" id="k-D"><circle cx="34" cy="400" r="10" fill="var(--ink)"/></g><text id="t-D" x="52" y="405" class="big" text-anchor="middle">0</text></g>
+  </svg>
+  </div>
+  <p class="eq">Blue dashed wires carry logic 1; grey wires carry logic 0.</p>
+</div>
+
+<div class="grid">
+  <div class="card">
+    <strong>Truth table</strong> <span class="lbl" style="font-size:14px;color:var(--mute)">(click a row to apply it)</span>
+    <table><thead><tr><th>C</th><th>D</th><th>Green</th><th>Yellow</th><th>Red + buzzer</th><th>Fault</th></tr></thead>
+    <tbody id="tt"></tbody></table>
+    <p class="eq">Fault output (C=1, D=1) marks conflicting input, so the system never shows SAFE on bad data.</p>
+  </div>
+  <div class="card" id="sensor">
+    <strong>Ultrasonic sensor stage</strong>
+    <p class="eq" style="margin-top:2px">In Sensor mode a threshold stage turns the distance into C and D: over 100 cm → 00, 50–100 cm → C, under 50 cm → D, no echo → both (fault). Thresholds are demonstration values.</p>
+    <svg viewBox="0 0 340 130" width="100%" role="img" aria-label="Top view of the vehicle and an approaching object">
+      <rect x="0" y="22" width="340" height="86" fill="var(--dim)"/>
+      <path d="M0 65 H340" stroke="var(--off)" stroke-dasharray="10 8" stroke-width="2"/>
+      <rect class="zone-d" x="199" y="70" width="51" height="34"/><rect class="zone-c" x="154" y="70" width="45" height="34"/>
+      <rect x="250" y="72" width="72" height="30" rx="8" fill="var(--ink)"/><rect x="290" y="76" width="16" height="22" rx="3" fill="var(--dim)"/>
+      <circle cx="250" cy="87" r="4" fill="var(--hi)"/>
+      <g id="car2"><rect id="car2r" x="100" y="72" width="60" height="30" rx="8" fill="var(--off)"/><text id="car2t" x="130" y="92" text-anchor="middle" style="fill:#fff;font-weight:700;font-size:13px">object</text></g>
+      <text x="204" y="122" class="lbl" style="font-size:11px">&lt;50</text><text x="160" y="122" class="lbl" style="font-size:11px">50–100</text><text x="254" y="64" class="lbl" style="font-size:11px">your car</text>
+    </svg>
+    <div class="row"><label for="dist">Distance: <strong id="dv">150 cm</strong></label></div>
+    <input type="range" id="dist" min="0" max="200" value="150" aria-label="Distance in centimetres">
+    <div class="row"><label><input type="checkbox" id="noecho"> No echo / sensor disconnected</label></div>
+  </div>
+</div>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const S={C:0,D:0};let mode='sw',demoT=null,soundOn=false,actx=null,beepT=null;
+const rows=[[0,0],[1,0],[0,1],[1,1]];
+const names={g:'SAFE',y:'CAUTION',r:'DANGER',f:'FAULT'};
+$('tt').innerHTML=rows.map(([c,d],i)=>`<tr data-i="${i}" tabindex="0"><td>${c}</td><td>${d}</td>`+
+ ['g','y','r','f'].map(k=>`<td data-k="${k}"><span class="b ${k}"></span></td>`).join('')+'</tr>').join('');
+function out(c,d){return{g:+(!c&&!d),y:+(c&&!d),r:+(d&&!c),f:+(c&&d)}}
+function render(){
+  const {C,D}=S,o=out(C,D),v={C,D,Cn:+!C,Dn:+!D,...o};
+  document.querySelectorAll('[data-n]').forEach(e=>e.classList.toggle('on',!!v[e.dataset.n]));
+  ['g','y','r','f'].forEach(k=>$('led-'+k).classList.toggle('on-led',!!o[k]));
+  $('buz').classList.toggle('on',!!o.r);
+  ['C','D'].forEach(k=>{$('k-'+k).style.transform=`translateX(${S[k]?36:0}px)`;$('t-'+k).textContent=S[k];
+    $('t-'+k).setAttribute('x',S[k]?34:52);$('sw-'+k).setAttribute('aria-checked',!!S[k]);
+    $('sw-'+k).querySelector('rect').setAttribute('fill',S[k]?'var(--hi)':'var(--dim)')});
+  $('b-cn').textContent='C′='+v.Cn;$('b-dn').textContent='D′='+v.Dn;
+  const key=Object.keys(o).find(k=>o[k]);
+  const st=$('status');st.className=key||'';st.textContent=key?names[key]+(key==='r'?' · buzzer on':''):'ALL OFF';
+  document.querySelectorAll('#tt tr').forEach((tr,i)=>{
+    tr.classList.toggle('act',rows[i][0]===C&&rows[i][1]===D);
+    const oo=out(...rows[i]);tr.querySelectorAll('td[data-k]').forEach(td=>td.classList.toggle('on',!!oo[td.dataset.k]))});
+  updBeep(!!o.r);
+}
+function setCD(c,d){S.C=c;S.D=d;render()}
+function toggle(k){if(mode!=='sw')return;S[k]^=1;render()}
+['C','D'].forEach(k=>{const e=$('sw-'+k);e.onclick=()=>toggle(k);
+  e.onkeydown=ev=>{if(ev.key===' '||ev.key==='Enter'){ev.preventDefault();toggle(k)}}});
+document.querySelectorAll('#tt tr').forEach(tr=>{const f=()=>{if(mode==='sw')setCD(...rows[tr.dataset.i])};
+  tr.onclick=f;tr.onkeydown=e=>{if(e.key==='Enter')f()}});
+function setMode(m){mode=m;stopDemo();
+  $('m-sw').classList.toggle('act',m==='sw');$('m-se').classList.toggle('act',m==='se');
+  ['C','D'].forEach(k=>$('sw-'+k).classList.toggle('lock',m==='se'));
+  $('sensor').style.opacity=m==='se'?1:.55;
+  if(m==='se')sense()}
+function sense(){
+  const d=+$('dist').value,fault=$('noecho').checked;
+  $('dv').textContent=fault?'no echo':d+' cm';$('dist').disabled=fault;
+  const x=244-d*0.9-60,r=$('car2r');
+  $('car2').style.opacity=fault?.35:1;r.setAttribute('x',Math.max(x,4));
+  $('car2t').setAttribute('x',Math.max(x,4)+30);$('car2t').textContent=fault?'?':'object';
+  r.setAttribute('fill',fault?'var(--off)':d<50?'var(--r)':d<=100?'#c79a00':'var(--g)');
+  if(mode!=='se')return;
+  if(fault)setCD(1,1);else if(d<50)setCD(0,1);else if(d<=100)setCD(1,0);else setCD(0,0);
+}
+$('dist').oninput=sense;$('noecho').onchange=sense;
+function stopDemo(){clearInterval(demoT);demoT=null;$('demo').setAttribute('aria-pressed','false');$('demo').textContent='Auto demo'}
+function toggleDemo(){
+  if(demoT){stopDemo();return}
+  if(mode!=='sw')setMode('sw');
+  let i=0;setCD(...rows[0]);$('demo').setAttribute('aria-pressed','true');$('demo').textContent='Stop demo';
+  demoT=setInterval(()=>{i=(i+1)%4;setCD(...rows[i])},1800);
+}
+function toggleSound(){soundOn=!soundOn;$('snd').setAttribute('aria-pressed',soundOn);$('snd').textContent=soundOn?'Sound on':'Sound off';
+  if(soundOn&&!actx){try{actx=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}
+  if(actx&&actx.state==='suspended')actx.resume();updBeep(!!out(S.C,S.D).r)}
+function beep(){if(!actx)return;const o=actx.createOscillator(),g=actx.createGain();o.type='square';o.frequency.value=880;
+  g.gain.setValueAtTime(.0001,actx.currentTime);g.gain.exponentialRampToValueAtTime(.08,actx.currentTime+.02);
+  g.gain.exponentialRampToValueAtTime(.0001,actx.currentTime+.18);o.connect(g).connect(actx.destination);o.start();o.stop(actx.currentTime+.2)}
+function updBeep(on){clearInterval(beepT);beepT=null;if(on&&soundOn){beep();beepT=setInterval(beep,400)}}
+setMode('sw');sense();render();
+</script>
+</body>
+</html>
